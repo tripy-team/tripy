@@ -1,0 +1,56 @@
+name: Publish the March 19 Tripy site
+on:
+  push:
+    branches: [traveler-pages]
+    paths: ['.github/workflows/tripy-march-pages.yml', 'scripts/export-march-pages.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tripy-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 908347a26db3654c0c61f7cdef4555c27073ea2d
+          path: march
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare the historical frontend for GitHub Pages
+        working-directory: march
+        run: python ../scripts/export-march-pages.py prepare
+      - name: Build the public pages
+        working-directory: march/frontend
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+          NEXT_PUBLIC_BACKEND_URL: https://xezfenhu6t.us-east-1.awsapprunner.com
+        run: |
+          npm ci --include=dev --no-audit --no-fund
+          npm run build
+      - name: Prepare Pages deep links
+        working-directory: march
+        run: python ../scripts/export-march-pages.py finish
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: march/frontend/out
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish Tripy
+        id: deployment
+        uses: actions/deploy-pages@v4
