@@ -2,20 +2,108 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#102939"><meta name="description" content="Plan your own trip. Compare cash fares, award flights, fees and points balances before you book.">
+<meta name="theme-color" content="#2563eb"><meta name="description" content="Plan your own trip. Compare cash fares, award flights, fees and points balances before you book.">
 <title>Tripy · Personal flight planner</title>
-<link rel="icon" href="./tripy-icon.svg"><link rel="stylesheet" href="./planner.css">
-<script defer src="./trip-data.js"></script><script defer src="./planner.js"></script>
+<link rel="icon" href="./tripy-icon.svg?v=classic"><link rel="stylesheet" href="./planner.css?v=classic">
+<script defer src="./trip-data.js"></script><script defer src="./planner.js?v=classic"></script>
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
-<header><div class="bar"><a href="#planner" class="brand" aria-label="Tripy home"><img src="./tripy-icon.svg" alt="">Tripy</a>
+<header><div class="bar"><a href="#planner" class="brand" aria-label="Tripy home"><img src="./tripy-icon.svg?v=classic" alt="">Tripy</a>
 <nav aria-label="Main"><a href="#planner">Plan a trip</a><a href="#wallet">My wallet</a><a href="#trips">My trips</a></nav></div></header>
 <main id="content">
 <section id="planner" class="view">
-<div class="hero"><div class="hero-in"><h1>Where will your<br><em>points take you?</em></h1>
-<p>Compare the cash fare with your miles. See what you’d spend, what you’d save, and which tickets your balance can cover.</p>
-<div class="buttons"><a href="#route" class="light-button">Plan my flight <span aria-hidden="true">↗</span></a><button type="button" class="ghost" id="example">Try an example <span aria-hidden="true">→</span></button></div></div></div>
+<div class="hero">
+  <div class="hero-in">
+    <div class="hero-copy">
+      <h1>Spend Less.<br><span>Travel Smarter.</span></h1>
+      <p>Add your points, then compare flight prices to see when it pays to use your miles.</p>
+      <div class="buttons">
+        <a href="#route" class="light-button">Plan my flight <span aria-hidden="true">→</span></a>
+        <button type="button" class="ghost" id="example">Try an example</button>
+      </div>
+    </div>
+    <section class="points-card" aria-label="Your points">
+      <div class="points-face">
+        <div class="points-info">
+          <h2>Your points</h2>
+          <div class="points-total"><output id="points-total" aria-live="off">0</output> <span>pts</span></div>
+          <span id="program-count">No balances added yet</span>
+        </div>
+        <span class="card-chip" aria-hidden="true"></span>
+      </div>
+      <form id="home-balance-form" class="points-entry">
+        <label for="home-program">Rewards program</label>
+        <select id="home-program" required>
+          <option value="" selected disabled>Choose a program</option>
+              <optgroup label="Credit card points">
+                <option>Chase Ultimate Rewards</option>
+                <option>Amex Membership Rewards</option>
+                <option>Citi ThankYou Points</option>
+                <option>Capital One Miles</option>
+                <option>Discover Miles</option>
+                <option>Bank of America Points</option>
+                <option>US Bank Rewards</option>
+                <option>Wells Fargo Points</option>
+              </optgroup>
+              <optgroup label="Airline miles">
+                <option>Delta SkyMiles</option>
+                <option>United MileagePlus</option>
+                <option>American Airlines AAdvantage</option>
+                <option>Southwest Rapid Rewards</option>
+                <option>Alaska Mileage Plan</option>
+                <option>JetBlue TrueBlue</option>
+                <option>Spirit FreeSpirit</option>
+                <option>Frontier Miles</option>
+                <option>Hawaiian Miles</option>
+                <option>British Airways Avios</option>
+                <option>Air France-KLM Flying Blue</option>
+                <option>Lufthansa Miles &amp; More</option>
+                <option>Aeroplan</option>
+                <option>Avianca LifeMiles</option>
+                <option>Singapore Airlines KrisFlyer</option>
+                <option>Qantas Frequent Flyer</option>
+                <option>Emirates Skywards</option>
+                <option>Cathay Pacific Asia Miles</option>
+                <option>Japan Airlines Mileage Bank</option>
+                <option>All Nippon Airways Mileage Club</option>
+                <option>Korean Air Skypass</option>
+                <option>Asiana Club</option>
+                <option>Virgin Atlantic Flying Club</option>
+                <option>Virgin Australia Velocity</option>
+                <option>Qatar Privilege Club</option>
+                <option>Etihad Guest</option>
+                <option>Turkish Airlines Miles&amp;Smiles</option>
+              </optgroup>
+              <optgroup label="Hotel points">
+                <option>Marriott Bonvoy</option>
+                <option>Hilton Honors</option>
+                <option>Hyatt World of Hyatt</option>
+                <option>IHG Rewards</option>
+                <option>Radisson Rewards</option>
+                <option>Wyndham Rewards</option>
+                <option>Choice Privileges</option>
+                <option>Best Western Rewards</option>
+                <option>Accor Live Limitless</option>
+                <option>MGM Rewards</option>
+                <option>Caesars Rewards</option>
+              </optgroup>
+          <optgroup id="personal-programs" label="Your other programs" hidden></optgroup>
+          <option value=":custom">Other program…</option>
+        </select>
+        <label id="custom-section" hidden>Program name
+          <input id="custom-program" maxlength="70" autocomplete="off" placeholder="Enter program name">
+        </label>
+        <label for="home-points">How many points do you have?</label>
+        <div class="points-action">
+          <input id="home-points" type="number" min="0" max="999999999" step="1" inputmode="numeric" required placeholder="e.g. 50000">
+          <button type="submit" id="home-save">Save balance</button>
+        </div>
+        <p id="home-balance-note" class="balance-note">Add each program separately. Balances stay in this browser.</p>
+      </form>
+    </section>
+  </div>
+</div>
 <div class="body-wrap"><form id="trip-form">
 <div class="section-head" id="route"><div><p class="kicker">Flight planner</p><h2>Your trip</h2></div><button type="button" class="link" id="new-trip">Start fresh</button></div>
 <p id="example-note" class="note" hidden>Example trip · Illustrative fares and balances. <button type="button" class="link" id="end-example">Plan my own trip</button></p>

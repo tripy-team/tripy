@@ -187,7 +187,81 @@ function renderTrips() {
     row.append(info,actions);list.append(row);
   }
 }
+const programPicker=$('home-program');
+const customProgram=$('custom-program');
+const homePoints=$('home-points');
+const catalogNames=new Set(TRIP_DATA.programs.map(normalize));
+
+function selectedProgram() {
+  return programPicker.value === ':custom' ? customProgram.value.trim() : programPicker.value;
+}
+
+function showSelectedBalance() {
+  const custom=programPicker.value === ':custom';
+  $('custom-section').hidden=!custom;
+  customProgram.required=custom;
+  const balance=getBalance(model.wallet,selectedProgram());
+  homePoints.value=balance ?? '';
+  $('home-save').textContent=balance === null ? 'Save balance' : 'Update balance';
+  $('home-balance-note').textContent=balance === null
+    ? 'Add each program separately. Balances stay in this browser.'
+    : points(balance)+' points saved for '+selectedProgram()+'.';
+}
+
+function refreshHomeWallet() {
+  const total=model.wallet.reduce((sum,w)=>sum+w.amount,0);
+  $('points-total').textContent=points(total);
+  const count=model.wallet.length;
+  $('program-count').textContent=count ? 'Across '+count+' program'+(count===1?'':'s') : 'No balances added yet';
+  const selected=programPicker.value;
+  const other=$('personal-programs');
+  other.replaceChildren();
+  for(const w of model.wallet) {
+    if(!catalogNames.has(normalize(w.name))) other.append(new Option(w.name,w.name));
+  }
+  other.hidden=other.children.length===0;
+  programPicker.value=[...programPicker.options].some(o=>o.value===selected) ? selected : '';
+  showSelectedBalance();
+}
+
+function saveBalance(name,amount) {
+  const existing=model.wallet.find(w=>normalize(w.name)===normalize(name));
+  const canonical=TRIP_DATA.programs.find(p=>normalize(p)===normalize(name)) || name;
+  if(existing) existing.amount=amount;
+  else model.wallet.push({name:canonical,amount});
+  persist('Saved '+points(amount)+' points for '+canonical+'.');
+  renderWallet();
+  if(compared) renderResults();
+  return canonical;
+}
+
+programPicker.addEventListener('change',()=>{
+  customProgram.value='';
+  customProgram.setCustomValidity('');
+  showSelectedBalance();
+  if(programPicker.value===':custom') customProgram.focus();
+});
+customProgram.addEventListener('input',()=>{
+  customProgram.setCustomValidity('');
+  $('home-save').textContent='Save balance';
+});
+customProgram.addEventListener('change',showSelectedBalance);
+$('home-balance-form').addEventListener('submit',event=>{
+  event.preventDefault();
+  const name=selectedProgram();
+  if(!name) {
+    customProgram.setCustomValidity('Enter a program name.');
+    customProgram.reportValidity();
+    return;
+  }
+  const saved=saveBalance(name,homePoints.valueAsNumber);
+  const option=[...programPicker.options].find(o=>normalize(o.value)===normalize(saved));
+  if(option) programPicker.value=option.value;
+  showSelectedBalance();
+});
+
 function renderWallet() {
+  refreshHomeWallet();
   const list=$('balances');list.replaceChildren();$('home').value=model.home;$('pref-value').value=model.value;
   if(!model.wallet.length)list.append(cell('p','Add your first balance to see which award tickets you can cover.','detail'));
   for(const w of model.wallet){
@@ -225,9 +299,8 @@ $('wallet-form').addEventListener('submit',e=>{
   e.preventDefault();
   const name=$('wallet-program').value.trim(),amount=Number($('wallet-points').value);
   if(!name){$('wallet-program').focus();return;}
-  const existing=model.wallet.find(w=>normalize(w.name)===normalize(name));
-  if(existing)existing.amount=amount;else model.wallet.push({name,amount});
-  e.target.reset();persist('Points balance saved.');renderWallet();if(compared)renderResults();
+  saveBalance(name,amount);
+  e.target.reset();
 });
 $('prefs').addEventListener('submit',e=>{
   e.preventDefault();model.home=$('home').value.trim();model.value=Number($('pref-value').value);
@@ -239,4 +312,4 @@ window.addEventListener('storage',event=>{
   if(event.key!==storageKey || !event.newValue)return;
   try{const newer=JSON.parse(event.newValue);if(!Array.isArray(newer.wallet)||!Array.isArray(newer.trips))return;model=newer;renderWallet();renderTrips();if(compared)renderResults();}catch{}
 });
-loadTrip();route();
+refreshHomeWallet();loadTrip();route();
