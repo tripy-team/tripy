@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102939"><meta name="description" content="Plan your own trip. Compare cash fares, award flights, fees and points balances before you book.">
+<title>Tripy · Personal flight planner</title>
+<link rel="icon" href="./tripy-icon.svg"><link rel="stylesheet" href="./planner.css">
+<script defer src="./trip-data.js"></script><script defer src="./planner.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><a href="#planner" class="brand" aria-label="Tripy home"><img src="./tripy-icon.svg" alt="">Tripy</a>
+<nav aria-label="Main"><a href="#planner">Plan a trip</a><a href="#wallet">My wallet</a><a href="#trips">My trips</a></nav></div></header>
+<main id="content">
+<section id="planner" class="view">
+<div class="hero"><div class="hero-in"><h1>Where will your<br><em>points take you?</em></h1>
+<p>Compare the cash fare with your miles. See what you’d spend, what you’d save, and which tickets your balance can cover.</p>
+<div class="buttons"><a href="#route" class="light-button">Plan my flight <span aria-hidden="true">↗</span></a><button type="button" class="ghost" id="example">Try an example <span aria-hidden="true">→</span></button></div></div></div>
+<div class="body-wrap"><form id="trip-form">
+<div class="section-head" id="route"><div><p class="kicker">Flight planner</p><h2>Your trip</h2></div><button type="button" class="link" id="new-trip">Start fresh</button></div>
+<p id="example-note" class="note" hidden>Example trip · Illustrative fares and balances. <button type="button" class="link" id="end-example">Plan my own trip</button></p>
+<div class="panel"><div class="fields route"><label>From<input id="origin" required list="from-list" autocomplete="off" placeholder="City or airport" maxlength="100"><datalist id="from-list"></datalist></label>
+<label>To<input id="destination" required list="to-list" autocomplete="off" placeholder="City or airport" maxlength="100"><datalist id="to-list"></datalist></label>
+<label>Travelers<input id="party" required type="number" min="1" max="99" step="1" value="1"></label></div>
+<div class="fields three"><label>Depart<input id="depart" type="date"></label><label>Return <small>optional</small><input id="return-date" type="date"></label><label>Cash budget <small>whole party, USD</small><input id="budget" inputmode="decimal" type="number" min="0" max="99999999" step=".01" placeholder="Optional"></label></div>
+<div class="rowfoot"><a id="flight-search" href="https://www.google.com/travel/flights" target="_blank" rel="noopener noreferrer">Look up cash fares ↗</a></div></div>
+<div class="section-head"><div><p class="kicker">Cash &amp; miles</p><h2>Compare your fares</h2></div></div>
+<p class="intro">Use quotes for the same flights and cabin. Enter totals per traveler, including both directions for a round trip.</p>
+<div class="panel"><div class="fields two"><label>Cash fare per traveler <small>USD, all fees included</small><input id="fare" type="number" min=".01" max="9999999" step=".01" inputmode="decimal" placeholder="e.g. 650"></label>
+<label>What is a point worth to you? <small>US cents per point</small><input id="valuation" type="number" min=".01" max="100" step=".01" value="1.5" required></label></div>
+<div id="quotes"></div><button id="add-quote" class="outline" type="button">+ Add award quote</button>
+<label class="check"><input type="checkbox" id="split"> Include separate cash and award tickets on the same flight</label>
+<p class="help">Mixed tickets assume the quoted seats are available together. Check the airline’s rules if children are traveling.</p></div>
+<div class="actionbar"><button type="submit" class="primary">Compare options <span aria-hidden="true">→</span></button><button type="button" id="save-trip" class="outline">Save trip</button></div>
+</form><section id="results" hidden aria-labelledby="results-title"><div class="section-head"><div><p class="kicker">Your comparison</p><h2 id="results-title" tabindex="-1">Ways to fly</h2></div><label class="sort">Sort by<select id="sort"><option value="value">Best overall value</option><option value="cash">Lowest cash cost</option></select></label></div><p id="result-context" class="intro"></p><div id="options"></div><p class="help">Overall value includes cash paid plus the value you assigned to the points used. Confirm fares and award space with the airline before booking.</p></section>
+</div></section>
+<section id="wallet" class="view body-wrap page" hidden><div class="section-head"><div><p class="kicker">Traveler profile</p><h1>My wallet</h1></div></div><p class="intro">Keep balances you can use for your own tickets. Your wallet and saved trips stay in this browser.</p>
+<div class="panel"><h2>Points balances</h2><div id="balances"></div>
+<form id="wallet-form" class="fields wallet-fields"><label>Program<input id="wallet-program" list="programs" required maxlength="70" placeholder="Airline or card program"></label><label>Available points<input id="wallet-points" type="number" min="0" step="1" max="999999999" required placeholder="e.g. 42000"></label><button class="primary">Save balance</button></form></div>
+<div class="panel"><h2>Travel preferences</h2><form id="prefs" class="fields wallet-fields"><label>Home airport<input id="home" list="home-list" maxlength="100" placeholder="City or airport"><datalist id="home-list"></datalist></label><label>Point value <small>US cents per point</small><input id="pref-value" type="number" min=".01" max="100" step=".01" value="1.5" required></label><button class="outline">Save preferences</button></form></div>
+</section>
+<section id="trips" class="view body-wrap page" hidden><div class="section-head"><div><p class="kicker">Personal collection</p><h1>My trips</h1></div><button class="primary" type="button" id="trips-new">Plan a trip</button></div><p class="intro">Reopen a saved trip to update prices or compare it with your current wallet.</p><div id="saved-list"></div></section>
+</main>
+<datalist id="programs"></datalist><p id="status" role="status" aria-live="polite"></p>
+<footer><span class="brand foot-brand">Tripy</span><span>Your personal flight planner</span></footer>
+</body></html>

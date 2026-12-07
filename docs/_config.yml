@@ -1,0 +1,4 @@
+title: Tripy
+# This branch serves the traveler app. Project planning documents stay in Git.
+exclude:
+  - "*.md"
